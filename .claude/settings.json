@@ -8,7 +8,17 @@
       "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3111/**)",
       "Bash(ls /media/amber/Elements/Scour/vanTC/equalibrium/case1031_7/ 2>/dev/null | head -30; echo \"---- fields in latest time ----\"; ls /media/amber/Elements/Scour/vanTC/equalibrium/case1031_7/ | sort -g | tail -3)",
       "Read(//media/amber/Elements/Scour/vanTC/equalibrium/case1031_7/**)",
-      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316/**)"
+      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316/**)",
+      "Bash(python -c \"import ast,io; ast.parse\\(open\\('Euler/vanTC/relative_vel.py'\\).read\\(\\)\\); print\\('syntax OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('Euler/vanTC/relative_vel.py'\\).read\\(\\)\\); print\\('syntax OK'\\)\")",
+      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields319/**)",
+      "Bash(ls -la /home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316test2/ 2>/dev/null | head -30; echo ---; ls /home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316test2/shields_critical/ 2>/dev/null)",
+      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316test2/**)",
+      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316test2/shields_critical/**)",
+      "Bash(cd /home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields316test2/shields_critical && head -2 binned_statistics.csv && echo --- && head -2 paired_samples.csv && echo --- && cat critical_summary.csv)",
+      "Bash(python diagnose_binned_shape.py)",
+      "Read(//home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3117/**)",
+      "Bash(head -1 /home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3117/e_comparison_t22.csv | tr ',' '\\\\n' | nl | head -60)"
     ]
   }
 }
