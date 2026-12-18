@@ -7,8 +7,8 @@ import numpy as np
 @dataclass
 class PostConfig:
     # ---- 算例路径与时间 ----
-    sol: str = "/media/amber/Elements/Scour/vanTC/equalibrium/case1031_18"
-    output_dir: str = "/home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3118"
+    sol: str = "/media/amber/Elements/Scour/vanTC/equalibrium/case1031_14"
+    output_dir: str = "/home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3114"
     times: tuple[float, ...] = field(default_factory=lambda: tuple(map(float, np.arange(17, 55, 2))))
     time_offset: float = 15.0               # 显示时间 = 原始场时间 - time_offset
     bed_ref_field_time: float | None = None # 初始床面场时间；None=自动尝试 time_offset -> 0 -> 首帧未扰动床面

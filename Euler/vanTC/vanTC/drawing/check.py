@@ -6,8 +6,8 @@ import numpy as np
 # ==============================================================================
 # 配置区（与 config.py 对齐）
 # ==============================================================================
-CSV_DIR = Path("/home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3118")
-SOL_DIR = Path("/media/amber/Elements/Scour/vanTC/equalibrium/case1031_18")
+CSV_DIR = Path("/home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3119")
+SOL_DIR = Path("/media/amber/Elements/Scour/vanTC/equalibrium/case1031_19")
 
 TIME_OFFSET = 15.0          # 显示时间 t = OpenFOAM 场时间 - TIME_OFFSET
 RHO_S = 1530.0
@@ -322,3 +322,59 @@ if CHECK_FOAM_FIELDS:
                     f"clr(all/ch/hd)=({_safe_stat(clr_mm, np.min):5.1f}/{_safe_stat(clr_mm[m_ch], np.min):5.1f}/{_safe_stat(clr_mm[m_hd], np.min):5.1f})mm "
                     f"hit={int(np.sum(hit_wall))} | {ru_str}"
                 )
+            print("\n=== 4. 直接按 pff == 0 检查初始床体内部是否出现失稳/液化 ===")
+            PFF_ZERO_THR = 1e-6   # Pa；视为失去摩擦接触支撑的阈值
+            pff_ref = _read_scalar_safe(fl, sol_str, t_ref_f, "pff", n_cells)
+            init_bed_mask = pff_ref > PFF_ZERO_THR   # t=0 原本有骨架支撑的区域
+
+            for t in (24, 28, 30, 32, 34, 36, 38):
+                tf = t + TIME_OFFSET
+                if not _field_exists(SOL_DIR, tf, "pff"):
+                    continue
+                pff = _read_scalar_safe(fl, sol_str, tf, "pff", n_cells)
+                n_buried_cols, x_buried = 0, []
+                n_wall_zero = 0
+                x_wall_zero = []
+
+                for j, ids in enumerate(cols):
+                    if not np.any(init_bed_mask[ids]):
+                        continue
+                    is_pos = pff[ids] > PFF_ZERO_THR
+                    # 检查某单元上方是否还存在 pff > 0 的单元（即“上面还硬着、下面先软了”的夹层液化）
+                    has_pos_above = np.r_[np.cumsum(is_pos[::-1])[::-1][1:], 0] > 0
+                    if np.any(init_bed_mask[ids] & (~is_pos) & has_pos_above):
+                        n_buried_cols += 1
+                        x_buried.append(x_cols[j])
+                    if init_bed_mask[ids[0]] and (not is_pos[0]):
+                        n_wall_zero += 1
+                        x_wall_zero.append(x_cols[j])
+
+                bur_rng = f"[{min(x_buried):.2f},{max(x_buried):.2f}]m" if x_buried else "无"
+                wal_rng = f"[{min(x_wall_zero):.2f},{max(x_wall_zero):.2f}]m" if x_wall_zero else "无"
+                print(
+                    f"t={t:2d}s | 夹层pff=0列数={n_buried_cols:4d} {bur_rng:14s} | "
+                    f"贴底pff=0列数={n_wall_zero:4d} {wal_rng}"
+                )
+            print("\n=== 5. 检查贴底 pff=0 区域的 alpha.a 浓度分布（区分“掏空”与“原地膨胀/流态化”） ===")
+            for t in (34, 36, 38):
+                tf = t + TIME_OFFSET
+                if not _field_exists(SOL_DIR, tf, "alpha.a") or not _field_exists(SOL_DIR, tf, "pff"):
+                    continue
+                a = _read_scalar_safe(fl, sol_str, tf, "alpha.a", n_cells)
+                pff = _read_scalar_safe(fl, sol_str, tf, "pff", n_cells)
+
+                wall_ids = np.array([ids[0] for ids in cols])
+                wall_mask = (x_cols >= INLET_X_M) & init_bed_mask[wall_ids] & (pff[wall_ids] <= PFF_ZERO_THR)
+                if not np.any(wall_mask):
+                    print(f"t={t:2d}s | 贴底 pff=0 无")
+                    continue
+
+                a_w = a[wall_ids[wall_mask]]
+                x_w = x_cols[wall_mask]
+                n_scour = int(np.sum(a_w < 0.30))
+                n_dilate = int(np.sum((a_w >= 0.30) & (a_w < 0.57)))
+                print(
+                    f"t={t:2d}s | n={len(a_w):3d} [{x_w.min():.2f},{x_w.max():.2f}]m | "
+                    f"alpha_wall=[{np.min(a_w):.3f}, {np.median(a_w):.3f}, {np.max(a_w):.3f}] | "
+                    f"<0.30(掏空)={n_scour:3d} | 0.30~0.57(膨胀/流态化)={n_dilate:3d}"
+                    )

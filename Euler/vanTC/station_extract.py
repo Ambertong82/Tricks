@@ -46,7 +46,7 @@ import numpy as np
 # ---- 基础路径与时间范围配置 ----
 output_dir = "/home/amber/postpro/Scour/vanTC/shields/alpha_band_shear_shields3118"
 CSV_PATTERN = "e_comparison_t*.csv"
-TIME_MIN, TIME_MAX = 2.0, 34.0  # 文件名中的显示时间
+TIME_MIN, TIME_MAX = 2.0, 40.0  # 文件名中的显示时间
 
 # ---- band_front 配置（沿用原脚本） ----
 HEATMAP_COLUMN = "shields_tangent_a008"

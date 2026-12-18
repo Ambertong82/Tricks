@@ -32,13 +32,13 @@ CASES = [
 ]
 
 OUTPUT_DIR = Path("/home/amber/postpro/Scour/vanTC/shields/multicase_figures")
-TIME_MIN, TIME_MAX = 2.0, 30.0          # 与全章一致的未触底自由发展窗口
+TIME_MIN, TIME_MAX = 24.0, 40.0          # 与全章一致的未触底自由发展窗口
 
 FIG_WIDTH_CM, FIG_HEIGHT_CM = 16.0, 12.0
 FIG_SIZE_IN = (FIG_WIDTH_CM / 2.54, FIG_HEIGHT_CM / 2.54)
 EXPORT_DPI = 600
 
-FRONT_DEF = "zero_vel"                  # "zero_vel"（默认零速下界）或 "a057"（0.57 等值面下界）
+FRONT_DEF = "a057"                  # "zero_vel"（默认零速下界）或 "a057"（0.57 等值面下界）
 LEVEL_MM = 3.0                          # 追踪的片流前锋厚度阈值 (mm)
 FRONT_SEARCH_MAX_M = 1.50               # 回退读取单帧 CSV 时的搜索窗口
 PLOT_MODES = ("velocity", "position")   # 可只留 ("velocity",) 或 ("position",)
@@ -176,9 +176,9 @@ def _load_from_frame_csvs(case_dir: Path) -> dict[str, np.ndarray]:
 def load_case_tracks(case_dir: str) -> dict[str, np.ndarray]:
     root = Path(case_dir)
     suffix = "" if FRONT_DEF == "zero_vel" else "_a057"
-    front_csv = root / "band_front" / f"front_by_time{suffix}.csv"
-    if front_csv.is_file():
-        return _load_from_front_csv(front_csv)
+    # front_csv = root / "band_front" / f"front_by_time{suffix}.csv"
+    # if front_csv.is_file():
+    #     return _load_from_front_csv(front_csv)
     return _load_from_frame_csvs(root)
 
 
